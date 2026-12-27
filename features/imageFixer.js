@@ -3,6 +3,7 @@
   'use strict';
 
   const baseAuditPath = "https://learn.reboot01.com/git/root/public/media/branch/master/subjects";
+  const baseFolderPath = "https://learn.reboot01.com/git/root/public/src/branch/master/subjects";
   const prefixes = [
     "", // projects directly under subjects/
     "mobile-dev","ai","cybersecurity","blockchain","devops","gaming","java/projects"
@@ -27,13 +28,40 @@
     return projectName;
   }
 
-  async function urlExists(url) {
+  const maxParallel = 32; // for the whole page, to stay polite to the site
+  let running = 0;
+  const waiting = [];
+
+  // Returns the HTTP status, or 0 when the request failed
+  async function headStatus(url) {
+    if (running < maxParallel) running++;
+    else await new Promise(resolve => waiting.push(resolve)); // takes over a finished request's slot
     try {
-      const res = await fetch(url, { method: 'HEAD' });
-      return res.ok;
+      return (await fetch(url, { method: 'HEAD' })).status;
     } catch {
-      return false;
+      return 0;
+    } finally {
+      if (waiting.length) waiting.shift()();
+      else running--;
     }
+  }
+
+  async function urlExists(url) {
+    const status = await headStatus(url);
+    return status >= 200 && status < 300;
+  }
+
+  const categories = prefixes.slice(1);
+  const categoryLookups = new Map();
+
+  // Category folders that can hold the project, looked up once per project so images don't search the rest.
+  // Empty when no folder is confirmed; otherwise only a clear 404 rules a folder out.
+  function categoriesOf(project) {
+    if (!categoryLookups.has(project)) {
+      categoryLookups.set(project, Promise.all(categories.map(p => headStatus(`${baseFolderPath}/${p}/${project}/`)))
+        .then(statuses => statuses.some(status => status >= 200 && status < 300) ? categories.filter((p, i) => statuses[i] !== 404) : []));
+    }
+    return categoryLookups.get(project);
   }
 
   // --- MODIFIED FUNCTION ---
@@ -85,38 +113,36 @@
       return;
     }
 
-    // Keep track of URLs checked for this specific image attempt
-    const checkedURLs = new Set();
+    // Potential locations relative to the project path
+    const potentialRelativePaths = [
+        `${filename}`,
+        `pictures/${filename}`,
+        `resources/${filename}`
+    ];
 
-    for (const p of prefixes) {
-      const baseProjectPath = p ? `${baseAuditPath}/${p}/${project}` : `${baseAuditPath}/${project}`;
+    // Add the original folder path ONLY if a folder was extracted from the original URL
+    if (folder) {
+        potentialRelativePaths.push(`${folder}/${filename}`);
+    }
 
-      // Define potential locations relative to the project path
-      const potentialRelativePaths = [
-          `${filename}`,
-          `pictures/${filename}`,
-          `resources/${filename}`
-      ];
+    // Asks for all of the folders' candidates at once
+    const startChecks = folders => {
+      const candidates = new Set(folders.flatMap(p => {
+        const baseProjectPath = p ? `${baseAuditPath}/${p}/${project}` : `${baseAuditPath}/${project}`;
+        return potentialRelativePaths.map(relativePath => `${baseProjectPath}/${relativePath}${q}`);
+      }));
+      return [...candidates].map(candidate => ({ candidate, exists: urlExists(candidate) }));
+    };
 
-      // Add the original folder path ONLY if a folder was extracted from the original URL
-      if (folder) {
-          potentialRelativePaths.push(`${folder}/${filename}`);
-      }
+    // The checks overlap but their answers are read in folder order, so the first match still wins
+    const mainChecks = startChecks(['']);
+    const known = categoriesOf(project);
+    const knownChecks = known.then(startChecks);
+    const searchAll = async () => (await known).length ? [] : startChecks(categories); // no folder confirmed
 
-
-      // Check each potential path combined with the base project path
-      for (const relativePath of potentialRelativePaths) {
-        const candidate = `${baseProjectPath}/${relativePath}${q}`;
-
-        // Avoid re-checking the exact same constructed URL within this attempt
-        if (checkedURLs.has(candidate)) {
-            continue;
-        }
-        checkedURLs.add(candidate);
-
-        // console.log(`🔍 Checking: ${candidate}`); // Verbose debugging
-
-        if (await urlExists(candidate)) {
+    for (const getChecks of [() => mainChecks, () => knownChecks, searchAll]) {
+      for (const { candidate, exists } of await getChecks()) {
+        if (await exists) {
           // Double check if the image src changed while we were checking existence
           if (img.src !== originalSrc && img.src !== fallback && !img.dataset.fixed) {
               console.log(`🤔 Image src changed during check for ${filename}. Skipping fix.`);
