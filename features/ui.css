@@ -13,6 +13,24 @@
   cursor: pointer;
 }
 
+/* These two come and go, and always sit right above the other buttons */
+#r01e-update-btn {
+  bottom: 320px;
+  background: #8e44ad;
+}
+
+#r01e-star-btn {
+  bottom: 320px;
+  background: #24292f;
+  line-height: 50px;
+  text-align: center;
+  text-decoration: none;
+}
+
+body:has(#r01e-update-btn) #r01e-star-btn {
+  bottom: 380px;
+}
+
 .r01e-btn:hover {
   filter: brightness(1.1);
 }
@@ -50,5 +68,70 @@
   color: white;
   font-size: 20px;
   line-height: 1;
+  cursor: pointer;
+}
+
+/* Undo what the site does to every button: wide, spaced capitals */
+.r01e-toast button,
+.r01e-steps button {
+  width: auto;
+  min-width: 0;
+  font-family: inherit;
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+.r01e-toast .r01e-link {
+  font-size: 16px;
+  font-weight: 600;
+  text-decoration: underline;
+}
+
+.r01e-steps {
+  position: fixed;
+  bottom: 260px;
+  left: 86px;
+  z-index: 10001;
+  box-sizing: border-box;
+  width: 320px;
+  padding: 16px;
+  border-radius: 10px;
+  background: white;
+  color: #333;
+  font-size: 14px;
+  line-height: 1.4;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.45);
+}
+
+.r01e-steps strong {
+  font-weight: 600;
+}
+
+.r01e-steps ol {
+  margin: 10px 0;
+  padding-left: 20px;
+}
+
+.r01e-steps li {
+  display: list-item;
+  margin-bottom: 6px;
+  color: #333;
+  font: inherit;
+  list-style: decimal;
+}
+
+.r01e-steps a {
+  color: #0066cc;
+  font-weight: 600;
+  text-decoration: underline;
+}
+
+.r01e-steps button {
+  padding: 6px 12px;
+  border: 1px solid #d0d7de;
+  border-radius: 6px;
+  background: #f6f8fa;
+  color: #24292f;
+  font-size: 14px;
   cursor: pointer;
 }

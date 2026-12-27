@@ -55,6 +55,7 @@
       ],
       "js": [
         "support/click.js",
+        "support/starButton.js",
         "support/update.js"
       ]
     },
