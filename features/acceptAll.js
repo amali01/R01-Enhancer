@@ -44,7 +44,8 @@
             clickIndicator.style.borderRadius = '10px';
             clickIndicator.style.zIndex = '10000';
             clickIndicator.style.fontSize = '18px';
-            clickIndicator.textContent = 'Clicked ' + radioButtons.length + ' YES buttons and submitted!';
+            clickIndicator.textContent = 'Clicked ' + radioButtons.length + ' YES buttons' +
+                (submitButton ? ' and submitted!' : '. No Submit Audit button found, so nothing was submitted.');
 
             document.body.appendChild(clickIndicator);
 
@@ -84,7 +85,7 @@
     function addClickableButton() {
         const button = document.createElement('button');
         button.textContent = '✅';
-        button.title = 'Accept All Audits';
+        button.title = 'Accept All Audits and Submit';
         button.style.position = 'fixed';
         button.style.bottom = '260px';
         button.style.left = '20px';

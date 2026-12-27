@@ -5,7 +5,7 @@ const features = {
   acceptAll: {
     id: 'acceptAll',
     name: 'Accept All Audits',
-    description: 'Click the button at the bottom of the page to accept all audit questions',
+    description: 'Click the button at the bottom of the page to accept all audit questions and submit the audit',
     icon: '✓'
   },
   openObjects: {
