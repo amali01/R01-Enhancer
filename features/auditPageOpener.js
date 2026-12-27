@@ -31,17 +31,23 @@
     setTimeout(() => msgBox.remove(), 3000);
   }
 
+  async function auditPathExists(fullPath) {
+    try {
+      const response = await fetch(fullPath, { method: 'HEAD' });
+      return response.ok;
+    } catch (err) {
+      console.warn(`Failed to check ${fullPath}`);
+      return false;
+    }
+  }
+
+  // Asks for all paths at once but reads the answers in order, so the first match still wins
   async function tryAuditPaths(projectName) {
-    for (const path of fallbackPaths) {
-      const fullPath = path ? `${baseAuditPath}/${path}/${projectName}/` : `${baseAuditPath}/${projectName}/audit`;
-      try {
-        const response = await fetch(fullPath, { method: 'HEAD' });
-        if (response.ok) {
-          return fullPath;
-        }
-      } catch (err) {
-        console.warn(`Failed to check ${fullPath}`);
-      }
+    const checks = fallbackPaths
+      .map(path => path ? `${baseAuditPath}/${path}/${projectName}/` : `${baseAuditPath}/${projectName}/audit`)
+      .map(fullPath => ({ fullPath, exists: auditPathExists(fullPath) }));
+    for (const { fullPath, exists } of checks) {
+      if (await exists) return fullPath;
     }
     return null;
   }
