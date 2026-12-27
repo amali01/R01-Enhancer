@@ -20,7 +20,8 @@
       return false;
     }
     
-    const command = `db.campus.value.children["bh-module"].children["${projectName}"].attrs.validations[0].form = '/api/content/root/01-edu_module/content/${projectName}/audit/README.md';`;
+    const form = `/api/content/root/01-edu_module/content/${projectName}/audit/README.md`;
+    const command = `db.campus.value.children["bh-module"].children[${JSON.stringify(projectName)}].attrs.validations[0].form = ${JSON.stringify(form)};`;
     
     // Log the command to console
     console.log('%c✅ Audit Fix Command:', 'color: green; font-weight: bold');
@@ -31,11 +32,8 @@
       .then(() => console.log('📋 Command copied to clipboard!'))
       .catch(err => console.warn('Could not copy to clipboard:', err));
     
-    // Execute in console without eval
     try {
-      // Instead of eval, create a function to run the command
-      const safeExecute = new Function(command);
-      safeExecute();
+      db.campus.value.children['bh-module'].children[projectName].attrs.validations[0].form = form;
       return true;
     } catch (err) {
       console.error('❌ Failed to execute command:', err);
