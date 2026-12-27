@@ -47,9 +47,7 @@
   }
 
   async function openAuditPage() {
-    const currentUrl = window.location.href;
-    const urlParts = currentUrl.split('/');
-    const projectName = urlParts[urlParts.length - 1].split('?')[0];
+    const projectName = window.location.pathname.split('/').filter(Boolean).pop();
 
     if (!projectName) {
       showError('Could not determine the project name from the URL.');
