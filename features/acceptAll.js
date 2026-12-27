@@ -13,8 +13,11 @@ r01e.addButton({
     radios.forEach(radio => radio.click());
 
     const submit = [...document.querySelectorAll('button')].findLast(b => b.textContent.trim() === 'Submit Audit');
-    if (submit) setTimeout(() => submit.click(), 100); // let the site register the answers first
-    r01e.toast(`Clicked ${radios.length} YES buttons` +
-      (submit ? ' and submitted!' : '. No Submit Audit button found, so nothing was submitted.'), '#2ecc71');
+    if (!submit) {
+      r01e.toast(`Clicked ${radios.length} YES buttons. No Submit Audit button found, so nothing was submitted.`, '#2ecc71');
+      return;
+    }
+    setTimeout(() => submit.click(), 100); // let the site register the answers first
+    r01e.success(`Clicked ${radios.length} YES buttons and submitted!`);
   },
 });

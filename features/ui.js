@@ -18,17 +18,38 @@ var r01e = { // var: Firefox re-runs this file in open tabs after an update, whe
     button.style.bottom = bottom;
     button.style.background = color;
     button.addEventListener('click', onClick);
+    button.addEventListener('click', () => { localStorage.r01eUses = (Number(localStorage.r01eUses) || 0) + 1; });
     document.body.appendChild(button);
     return button;
   },
 
-  toast(message, color) {
+  toast(message, color, ms = 4000) {
     document.querySelector('.r01e-toast')?.remove();
     const toast = document.createElement('div');
     toast.className = 'r01e-toast';
     toast.textContent = message;
     toast.style.background = color;
     document.body.appendChild(toast);
-    setTimeout(() => toast.remove(), 4000);
+    setTimeout(() => toast.remove(), ms);
+    return toast;
+  },
+
+  // Message for a job done. One time only, after 10 button clicks, it also links to the project.
+  success(message) {
+    const ask = !localStorage.r01eAsked && localStorage.r01eUses >= 10;
+    const toast = r01e.toast(message, '#2ecc71', ask ? 15000 : undefined);
+    if (!ask) return;
+    localStorage.r01eAsked = 'yes';
+
+    const link = document.createElement('a');
+    link.href = 'https://github.com/amali01/R01-Enhancer';
+    link.target = '_blank';
+    link.rel = 'noopener';
+    link.textContent = '⭐ Support us on GitHub';
+    const close = document.createElement('button');
+    close.textContent = '×';
+    close.ariaLabel = 'Close';
+    close.addEventListener('click', () => toast.remove());
+    toast.append(link, close);
   },
 };

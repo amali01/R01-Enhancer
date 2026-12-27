@@ -36,7 +36,7 @@
                 return;
             }
             const hint = redrawGraph() ? "" : " Switch the graph view to see them.";
-            r01e.toast(`Unlocked ${unlocked} projects.${hint} Refreshing the page locks them again.`, '#2ecc71');
+            r01e.success(`Unlocked ${unlocked} projects.${hint} Refreshing the page locks them again.`);
         } catch (error) {
             console.error("OpenAllObjects: Error during update:", error);
             r01e.toast("Error unlocking projects: " + error.message, '#e74c3c');

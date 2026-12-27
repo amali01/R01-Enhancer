@@ -23,8 +23,32 @@
   left: 50%;
   transform: translateX(-50%);
   z-index: 10000;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: max-content;
+  max-width: 90vw;
   padding: 15px 20px;
   border-radius: 10px;
   color: white;
   font-size: 16px;
+}
+
+.r01e-toast a {
+  padding-left: 16px;
+  border-left: 1px solid rgba(255, 255, 255, 0.5);
+  color: white;
+  font-weight: 600;
+  text-decoration: underline;
+  white-space: nowrap;
+}
+
+.r01e-toast button {
+  padding: 0 4px;
+  border: none;
+  background: none;
+  color: white;
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
 }

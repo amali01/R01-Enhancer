@@ -39,6 +39,10 @@ A browser extension for `learn.reboot01.com`. It brings back the missing "Accept
 
 *Note: After installation, you'll see the extension buttons appear on any learn.reboot01.com page.*
 
+## Support
+
+If the extension saves you time, you can show your support with a ⭐ on this repository.
+
 ## Author
 
 [amali01](https://github.com/amali01)
