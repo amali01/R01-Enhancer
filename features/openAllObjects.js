@@ -177,68 +177,48 @@
         console.log("OpenAllObjects: Button added to page");
     }
 
-    // Direct DB update function - now operates directly in page context
+    // The site only redraws its graph when the view changes, so flip to the other view and back.
+    // Returns false when the "Switch view" control is not on the page.
+    function redrawGraph() {
+        const label = [...document.querySelectorAll('div')].find(el => !el.children.length && el.textContent.trim() === 'Switch view:');
+        const [circular, linear] = label?.parentElement.querySelectorAll('button') ?? [];
+        if (!linear) return false;
+
+        const [current, other] = document.getElementById('circular-graph') ? [circular, linear] : [linear, circular];
+        other.click();
+        setTimeout(() => current.click(), 100); // let the site render the other view first
+        return true;
+    }
+
+    // Runs in the page's MAIN world, so the site's db object is directly reachable
     function directUpdateDb() {
-        console.log('OpenAllObjects: Direct DB update execution');
-        
         try {
-            // Since we're running in MAIN world, we have direct access to the db object
-            if (!db?.object?.children) {
-                // Use warning instead of error for UI/UX reasons
-                console.warn('OpenAllObjects: Waiting for db.object.children to load');
-                showPageNotification("Database not fully loaded yet. Try again in a moment.", "warning");
+            if (typeof db === 'undefined' || !db?.object?.children) {
+                showPageNotification("Projects are not loaded yet. Open the graph and try again.", "warning");
                 return;
             }
-            
-            // Update status
-            let updateCount = 0;
-            let attemptCount = 0;
-            
-            try {
-                for (const key in db.object.children) {
-                    attemptCount++;
-                    if (Object.prototype.hasOwnProperty.call(db.object.children, key)) {
-                        const child = db.object.children[key];
-                        if (child.attrs && (child.attrs.status === "blocked" || child.attrs.status === "available")) {
-                            const clonedAttrs = cloneObject(child.attrs);
-                            clonedAttrs.status = "available";
-                            clonedAttrs.hasStarted = true;
-                            clonedAttrs.inScope = true;
-                            db.object.children[key].attrs = clonedAttrs;
-                            updateCount++;
-                        }
-                    }
-                }
-            } catch (innerError) {
-                // Handle iteration errors gracefully
-                console.warn("OpenAllObjects: Issue during object iteration:", innerError.message);
+
+            let unlocked = 0;
+            for (const child of Object.values(db.object.children)) {
+                const status = child.attrs?.status;
+                if (status !== "blocked" && status !== "available") continue;
+                child.attrs = { ...cloneObject(child.attrs), status: "available", hasStarted: true, inScope: true };
+                if (status === "blocked") unlocked++;
             }
-            
-            // Update start attribute
+
             if (db.object.attrs) {
-                try {
-                    db.object.attrs.start = 0;
-                } catch (attrError) {
-                    console.warn("OpenAllObjects: Could not update start attribute:", attrError.message);
-                }
+                db.object.attrs.start = 0;
             }
-            
-            // Report success even with partial updates
-            console.log(`OpenAllObjects: Processed ${attemptCount} objects, updated ${updateCount}`);
-            
-            if (updateCount > 0) {
-                showPageNotification(`Unlocked ${updateCount} objects successfully! Refresh may be needed.`, "success", 4000);
-            } else {
-                // No errors but also no updates
-                showPageNotification(`No locked objects found to update.`, "info", 3000);
+
+            if (!unlocked) {
+                showPageNotification("No locked projects found.", "info");
+                return;
             }
-            
+            const hint = redrawGraph() ? "" : " Switch the graph view to see them.";
+            showPageNotification(`Unlocked ${unlocked} projects.${hint} Refreshing the page locks them again.`, "success", 4000);
         } catch (error) {
-            // Downgrade to warning - function may still work partially
-            console.warn("OpenAllObjects: Issue during update:", error.message);
-            
-            // Show more user-friendly message
-            showPageNotification("Some objects may have been unlocked. Try refreshing the page.", "info");
+            console.error("OpenAllObjects: Error during update:", error);
+            showPageNotification("Error unlocking projects: " + error.message, "error");
         }
     }
 
