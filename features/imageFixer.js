@@ -4,11 +4,12 @@
 
   const baseAuditPath = "https://learn.reboot01.com/git/root/public/media/branch/master/subjects";
   const prefixes = [
+    "", // projects directly under subjects/
     "mobile-dev","ai","cybersecurity","blockchain","devops","gaming","java/projects"
     // Add "piscine-*" paths if needed for image lookup, though project name extraction should handle URL part
     // e.g., "piscine-go", "piscine-flutter" if images are sometimes stored under these paths
   ];
-  const fallback = "https://upload.wikimedia.org/wikipedia/commons/thumb/6/65/No-Image-Placeholder.svg/640px-No-Image-Placeholder.svg.png";
+  const fallback = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360"><rect width="100%" height="100%" fill="#ddd"/><text x="50%" y="50%" fill="#555" font-family="sans-serif" font-size="32" text-anchor="middle" dominant-baseline="middle">Image not found</text></svg>');
 
   let observer = null;
   let active = false;
@@ -88,7 +89,7 @@
     const checkedURLs = new Set();
 
     for (const p of prefixes) {
-      const baseProjectPath = `${baseAuditPath}/${p}/${project}`;
+      const baseProjectPath = p ? `${baseAuditPath}/${p}/${project}` : `${baseAuditPath}/${project}`;
 
       // Define potential locations relative to the project path
       const potentialRelativePaths = [
