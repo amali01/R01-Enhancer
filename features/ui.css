@@ -1,0 +1,30 @@
+.r01e-btn {
+  position: fixed;
+  left: 20px;
+  z-index: 10000;
+  width: 50px;
+  height: 50px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  color: white;
+  font-size: 20px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+  cursor: pointer;
+}
+
+.r01e-btn:hover {
+  filter: brightness(1.1);
+}
+
+.r01e-toast {
+  position: fixed;
+  bottom: 30px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 10000;
+  padding: 15px 20px;
+  border-radius: 10px;
+  color: white;
+  font-size: 16px;
+}

@@ -32,48 +32,18 @@
       "matches": [
         "https://learn.reboot01.com/*"
       ],
-      "js": [
-        "features/acceptAll.js"
-      ],
-      "run_at": "document_idle"
-    },
-    {
-      "matches": [
-        "https://learn.reboot01.com/*"
+      "css": [
+        "features/ui.css"
       ],
       "js": [
-        "features/imageFixer.js"
-      ],
-      "run_at": "document_idle"
-    },
-    {
-      "matches": [
-        "https://learn.reboot01.com/*"
-      ],
-      "js": [
+        "features/ui.js",
+        "features/acceptAll.js",
+        "features/auditPageOpener.js",
+        "features/auditLinkFixer.js",
+        "features/imageFixer.js",
         "features/openAllObjects.js"
       ],
-      "run_at": "document_idle",
       "world": "MAIN"
-    },
-    {
-      "matches": [
-        "https://learn.reboot01.com/*"
-      ],
-      "js": [
-        "features/auditLinkFixer.js"
-      ],
-      "run_at": "document_start",
-      "world": "MAIN"
-    },
-    {
-      "matches": [
-        "https://learn.reboot01.com/*"
-      ],
-      "js": [
-        "features/auditPageOpener.js"
-      ],
-      "run_at": "document_idle"
     }
   ]
 }
