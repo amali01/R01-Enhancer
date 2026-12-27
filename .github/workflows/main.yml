@@ -4,35 +4,48 @@ on:
     tags:
       - 'v*.*.*'
 
+permissions:
+  contents: write
+
 jobs:
-  sign:
+  release:
     name: "Release"
     runs-on: ubuntu-latest
+    env:
+      WEB_EXT: web-ext@10.10.0
     steps:
       - name: "Checkout"
-        uses: actions/checkout@v1
+        uses: actions/checkout@v7
 
-      - name: "web-ext build"
-        id: web-ext-build
-        uses: kewisch/action-web-ext@v1
-        with:
-          cmd: build
-          source: src
+      - name: "Check the tag matches the manifest version"
+        run: |
+          version="v$(jq -r .version manifest.json)"
+          if [ "$version" != "$GITHUB_REF_NAME" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match manifest version $version"
+            exit 1
+          fi
 
-      - name: "web-ext sign"
-        id: web-ext-sign
-        uses: kewisch/action-web-ext@v1
-        with:
-          cmd: sign
-          source: ${{ steps.web-ext-build.outputs.target }}
-          channel: unlisted
-          apiKey: ${{ secrets.AMO_SIGN_KEY }}
-          apiSecret: ${{ secrets.AMO_SIGN_SECRET }}
-          timeout: 900000
+      - name: "Package"
+        run: |
+          mkdir -p dist/icons
+          cp -r manifest.json features popup dist/
+          cp icons/enhancer-*.png dist/icons/
+          rm -f dist/popup/*.bak
+          (cd dist && zip -qr ../R01E_chrome.zip .)
+
+      - name: "Lint"
+        run: npx --yes "$WEB_EXT" lint --source-dir dist
+
+      # Needs the AMO_SIGN_KEY and AMO_SIGN_SECRET repository secrets
+      - name: "Sign for Firefox"
+        env:
+          WEB_EXT_API_KEY: ${{ secrets.AMO_SIGN_KEY }}
+          WEB_EXT_API_SECRET: ${{ secrets.AMO_SIGN_SECRET }}
+        run: |
+          npx --yes "$WEB_EXT" sign --source-dir dist --artifacts-dir signed --channel unlisted --approval-timeout 900000
+          mv signed/*.xpi R01E_firefox.xpi
 
       - name: "Create Release"
-        uses: softprops/action-gh-release@v1
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        with:
-          files: ${{ steps.web-ext-sign.outputs.target }}
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" R01E_chrome.zip R01E_firefox.xpi --verify-tag --generate-notes
