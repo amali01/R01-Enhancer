@@ -39,9 +39,13 @@ A browser extension for `learn.reboot01.com`. It brings back the missing "Accept
 
 *Note: After installation, you'll see the extension buttons appear on any learn.reboot01.com page.*
 
+### Updating
+* **Firefox:** from version 2.1.0 on, updates install by themselves
+* **Chrome:** the extension tells you when there is a new version. Download the new zip, extract it over the old folder, then press the reload icon on the extension in `chrome://extensions/`
+
 ## Support
 
-If the extension saves you time, you can show your support with a ⭐ on this repository. The "Support us with a star" link in the extension adds it for you: it opens this page and presses GitHub's Star button from your own account. It only does so when you click that link, and that is the only thing the extension does on GitHub.
+If the extension saves you time, you can show your support with a ⭐ on this repository. The "Support us with a star" link in the extension adds it for you: it opens this page and presses GitHub's Star button from your own account. It only does so when you click that link. The only other thing the extension uses GitHub for is looking up its latest version.
 
 ## Author
 

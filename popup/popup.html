@@ -65,7 +65,7 @@
       color: #666;
     }
 
-    .support {
+    .support, .update:not([hidden]) {
       display: block;
       padding: 10px;
       border: 1px solid #d0d7de;
@@ -76,6 +76,11 @@
       font-weight: 600;
       text-align: center;
       text-decoration: none;
+    }
+
+    .update:not([hidden]) {
+      border-color: #2980b9;
+      background: #eaf4fb;
     }
 
     .support:hover {
@@ -113,6 +118,8 @@
     <img src="../icons/enhancer-48.png" alt="Reboot01 Enhancer">
     <h1>Reboot01 Enhancer</h1>
   </div>
+
+  <a class="update" href="https://github.com/amali01/R01-Enhancer/releases/latest" target="_blank" hidden></a>
 
   <div class="feature-list">
     <div class="feature-item">
@@ -162,6 +169,7 @@
   </div>
 
   <script src="../support/click.js"></script>
+  <script src="../support/update.js"></script>
   <script src="popup.js"></script>
 </body>
 </html>

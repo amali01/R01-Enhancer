@@ -6,6 +6,7 @@
     "gecko": {
       "id": "{288070da-360d-41fd-a26e-ea8a8b540e73}",
       "strict_min_version": "128.0",
+      "update_url": "https://github.com/amali01/R01-Enhancer/releases/latest/download/updates.json",
       "data_collection_permissions": {
         "required": [
           "none"
@@ -53,7 +54,8 @@
         "https://learn.reboot01.com/*"
       ],
       "js": [
-        "support/click.js"
+        "support/click.js",
+        "support/update.js"
       ]
     },
     {

@@ -33,7 +33,7 @@ jobs:
           (cd dist && zip -qr ../R01E_chrome.zip .)
 
       - name: "Lint"
-        run: npx --yes "$WEB_EXT" lint --source-dir dist
+        run: npx --yes "$WEB_EXT" lint --self-hosted --source-dir dist
 
       # Needs the AMO_SIGN_KEY and AMO_SIGN_SECRET repository secrets
       - name: "Sign for Firefox"
@@ -44,7 +44,14 @@ jobs:
           npx --yes "$WEB_EXT" sign --source-dir dist --artifacts-dir signed --channel unlisted --approval-timeout 900000
           mv signed/*.xpi R01E_firefox.xpi
 
+      # Installed Firefox copies read this file from the latest release (update_url in the manifest)
+      - name: "Describe the update for Firefox"
+        run: |
+          jq --arg link "https://github.com/$GITHUB_REPOSITORY/releases/download/$GITHUB_REF_NAME/R01E_firefox.xpi" \
+            '.browser_specific_settings.gecko.id as $id | {addons: {($id): {updates: [{version, update_link: $link}]}}}' \
+            manifest.json > updates.json
+
       - name: "Create Release"
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" R01E_chrome.zip R01E_firefox.xpi --verify-tag --generate-notes
+        run: gh release create "$GITHUB_REF_NAME" R01E_chrome.zip R01E_firefox.xpi updates.json --verify-tag --generate-notes
