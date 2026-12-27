@@ -5,19 +5,19 @@
 
 # Reboot01 Enhancer
 
-A powerful browser extension designed to enhance your experience on `learn.reboot01.com`. This extension not only restores the missing "Accept All" button for audits (without the bugs!), but also includes several quality-of-life improvements to make your learning journey smoother and more efficient.
+A browser extension for `learn.reboot01.com`. It brings back the missing "Accept All" button for audits and adds four more buttons for opening projects, fixing broken images and reaching audit pages.
 
 ## Key Features
 
 * **Accept All Audits** - Click once to mark all audit options and submit the audit ✅
-* **Open All Objects** - Instantly unlock all projects in the graph 🚪
-* **Image Fixer** - Automatically repair broken images 🖼️
-* **Audit Link Fixer** - Fix broken audit links with one click 🔗
+* **Open All Projects** - Show locked projects as available in the graph, until you refresh the page 🚪
+* **Image Fixer** - Switch it on to repair broken images 🖼️
+* **Audit Link Fixer** - Fix broken audit links with one click 🔧
 * **Audit Page Opener** - Quick access to audit pages 🔍
 
 ## Showcase
 <p>
-    <img src="icons/ex1.png" alt="Reboot01 Enhancer Logo" width="400">
+    <img src="icons/ex1.png" alt="The extension's round buttons on a Reboot01 page" width="400">
 </p>
 
 *A demonstration of how the extension buttons appear on your screen*
@@ -29,7 +29,6 @@ A powerful browser extension designed to enhance your experience on `learn.reboo
 2. From Firefox's menu, select "Open File..." (or press Ctrl+O)
 3. Navigate to the downloaded `.xpi` file and open it
 4. Click "Install Now" in the software installation dialog
-5. Restart Firefox to complete installation
 
 ### Chrome Users
 1. Download `R01E_chrome.zip` from the [Latest Release](https://github.com/amali01/R01-Enhancer/releases/latest)
