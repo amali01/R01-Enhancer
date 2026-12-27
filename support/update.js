@@ -1,5 +1,5 @@
 // Runs on Reboot01 and in the popup. Chrome never updates an add-on loaded from a folder, so this looks for a
-// newer version once a day and says so. Firefox installs updates by itself (update_url in the manifest).
+// newer version once a day and walks people through it. Firefox installs updates by itself (update_url in the manifest).
 (async () => {
   if (chrome.runtime.getURL('').startsWith('moz-')) return;
 
@@ -13,30 +13,47 @@
       await chrome.storage.local.set({ latest, checkedAt: Date.now() });
     }
   }
+  document.getElementById('r01e-update-btn')?.remove(); // left over in an open tab after an update
+  document.querySelector('.r01e-steps')?.remove();
   if (!latest || latest.localeCompare(chrome.runtime.getManifest().version, 'en', { numeric: true }) <= 0) return;
 
-  const popupLink = document.querySelector('.update');
-  if (popupLink) {
-    popupLink.textContent = `⬆️ Version ${latest} is available`;
-    popupLink.hidden = false;
+  const popupUpdate = document.querySelector('.update');
+  if (popupUpdate) {
+    popupUpdate.querySelector('a').textContent = `⬆️ Download version ${latest}`;
+    // Loads the new files from the folder, like the reload icon in chrome://extensions
+    popupUpdate.querySelector('button').addEventListener('click', () => chrome.runtime.reload());
+    popupUpdate.hidden = false;
     return;
   }
-  if (!justChecked || dismissed === latest) return;
 
-  const toast = document.createElement('div');
-  toast.className = 'r01e-toast';
+  const element = (tag, properties, ...children) => {
+    const el = Object.assign(document.createElement(tag), properties);
+    el.append(...children);
+    return el;
+  };
+
+  const toggleSteps = () => {
+    const open = document.querySelector('.r01e-steps');
+    if (open) return open.remove();
+    const steps = element('div', { className: 'r01e-steps' },
+      element('strong', {}, `Update to version ${latest}`),
+      element('ol', {},
+        element('li', {}, element('a', { href: 'https://github.com/amali01/R01-Enhancer/releases/latest/download/R01E_chrome.zip' }, 'Download the new version')),
+        element('li', {}, 'Extract it over the folder you installed the extension from, replacing the old files'),
+        element('li', {}, 'Click the extension\'s icon in the browser toolbar and press "Finish update"'),
+        element('li', {}, 'Refresh this page')),
+      element('button', { onclick: () => steps.remove() }, 'Close'));
+    document.body.append(steps);
+  };
+
+  const label = `Update available: version ${latest}`;
+  document.body.append(element('button', { id: 'r01e-update-btn', className: 'r01e-btn', title: label, ariaLabel: label, onclick: toggleSteps }, '⬆️'));
+
+  if (!justChecked || dismissed === latest) return;
+  const toast = element('div', { className: 'r01e-toast' }, `Reboot01 Enhancer ${latest} is available`,
+    element('button', { className: 'r01e-link', onclick: () => { toast.remove(); toggleSteps(); } }, 'Show me how'),
+    element('button', { ariaLabel: 'Close', onclick: () => { toast.remove(); chrome.storage.local.set({ dismissed: latest }); } }, '×'));
   toast.style.background = '#2980b9';
-  toast.textContent = `Reboot01 Enhancer ${latest} is available`;
-  const link = document.createElement('a');
-  link.href = 'https://github.com/amali01/R01-Enhancer/releases/latest';
-  link.target = '_blank';
-  link.rel = 'noopener';
-  link.textContent = 'Get the update';
-  const close = document.createElement('button');
-  close.textContent = '×';
-  close.ariaLabel = 'Close';
-  close.addEventListener('click', () => { toast.remove(); chrome.storage.local.set({ dismissed: latest }); });
-  toast.append(link, close);
   document.body.append(toast);
   setTimeout(() => toast.remove(), 15000);
 })();

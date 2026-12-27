@@ -65,7 +65,7 @@
       color: #666;
     }
 
-    .support, .update:not([hidden]) {
+    .support, .update a, .update button {
       display: block;
       padding: 10px;
       border: 1px solid #d0d7de;
@@ -79,8 +79,19 @@
     }
 
     .update:not([hidden]) {
+      display: flex;
+      gap: 8px;
+    }
+
+    .update a {
+      flex: 1;
       border-color: #2980b9;
       background: #eaf4fb;
+    }
+
+    .update button {
+      font-family: inherit;
+      cursor: pointer;
     }
 
     .support:hover {
@@ -119,7 +130,10 @@
     <h1>Reboot01 Enhancer</h1>
   </div>
 
-  <a class="update" href="https://github.com/amali01/R01-Enhancer/releases/latest" target="_blank" hidden></a>
+  <div class="update" hidden>
+    <a href="https://github.com/amali01/R01-Enhancer/releases/latest/download/R01E_chrome.zip" target="_blank"></a>
+    <button title="Press this after extracting the new version over the old folder">Finish update</button>
+  </div>
 
   <div class="feature-list">
     <div class="feature-item">

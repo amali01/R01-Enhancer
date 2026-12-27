@@ -41,7 +41,7 @@ A browser extension for `learn.reboot01.com`. It brings back the missing "Accept
 
 ### Updating
 * **Firefox:** from version 2.1.0 on, updates install by themselves
-* **Chrome:** the extension tells you when there is a new version. Download the new zip, extract it over the old folder, then press the reload icon on the extension in `chrome://extensions/`
+* **Chrome:** when there is a new version, a ⬆️ button appears next to the others. Press it and follow the steps: download the new zip, extract it over the old folder, then press "Finish update" in the extension's popup
 
 ## Support
 
