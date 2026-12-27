@@ -112,41 +112,21 @@
         }, duration);
     }
 
-    // Function to inject and execute code in the page context
-    function injectAndExecuteCode(code) {
-        const script = document.createElement('script');
-        script.textContent = code;
-        document.documentElement.appendChild(script);
-        script.remove();
-    }
-    
     // Function to check if window.db exists in the page context
-    function checkForWindowDb() {
-        return new Promise(resolve => {
-            // Create a unique callback name
-            const callbackName = 'checkDbCallback_' + Math.floor(Math.random() * 1000000);
-            
-            // Create a listener for the response
-            window.addEventListener(callbackName, function handler(event) {
-                window.removeEventListener(callbackName, handler);
-                resolve(event.detail);
-            }, { once: true });
-            
-            // Inject code that checks for window.db and dispatches an event with the result
-            injectAndExecuteCode(`
-                (function() {
-                    const hasDb = typeof db !== 'undefined' && 
-                                 db !== null && 
-                                 typeof db.object !== 'undefined' &&
-                                 db.object !== null &&
-                                 typeof db.object.children !== 'undefined';
-                    
-                    dispatchEvent(new CustomEvent('${callbackName}', { 
-                        detail: hasDb
-                    }));
-                })();
-            `);
-        });
+    async function checkForWindowDb() {
+        try {
+            // Direct check since we're in MAIN world
+            if (typeof db !== 'undefined' && db.object) {
+                console.log("OpenAllObjects: db.object exists in page context");
+                return true;
+            }
+            // Not an error, just not loaded yet
+            return false;
+        } catch (e) {
+            // Downgrade to info - this happens routinely during page load
+            console.info("OpenAllObjects: db not ready yet:", e.message);
+            return false;
+        }
     }
 
     // Add a styled button (simplified from your working code)
@@ -197,86 +177,69 @@
         console.log("OpenAllObjects: Button added to page");
     }
 
-    // Direct DB update using code injection to access page context
+    // Direct DB update function - now operates directly in page context
     function directUpdateDb() {
         console.log('OpenAllObjects: Direct DB update execution');
         
-        // Create a unique callback name for this update
-        const updateCallbackName = 'dbUpdate_' + Math.floor(Math.random() * 1000000);
-        
-        // Listen for the result of the update
-        window.addEventListener(updateCallbackName, function handler(event) {
-            window.removeEventListener(updateCallbackName, handler);
-            
-            if (event.detail.success) {
-                console.log(`OpenAllObjects: Successfully updated ${event.detail.count} objects`);
-                showPageNotification(`Unlocked ${event.detail.count} objects successfully! Refresh may be needed.`, "success", 4000);
-            } else {
-                console.error("OpenAllObjects: Error in direct update:", event.detail.error);
-                showPageNotification("Error updating objects: " + event.detail.error, "error");
+        try {
+            // Since we're running in MAIN world, we have direct access to the db object
+            if (!db?.object?.children) {
+                // Use warning instead of error for UI/UX reasons
+                console.warn('OpenAllObjects: Waiting for db.object.children to load');
+                showPageNotification("Database not fully loaded yet. Try again in a moment.", "warning");
+                return;
             }
-        }, { once: true });
-        
-        // Inject code that performs the update in the page context
-        injectAndExecuteCode(`
-            (function() {
-                try {
-                    if (!db?.object?.children) {
-                        dispatchEvent(new CustomEvent('${updateCallbackName}', { 
-                            detail: { 
-                                success: false, 
-                                error: "db.object.children not found" 
-                            }
-                        }));
-                        return;
-                    }
-                    
-                    // Clone function (simplified for injection)
-                    function cloneObject(obj) {
-                        if (obj === null || typeof obj !== "object") return obj;
-                        const clone = Array.isArray(obj) ? [] : {};
-                        for (const key in obj) {
-                            if (Object.prototype.hasOwnProperty.call(obj, key)) {
-                                clone[key] = (obj[key] === null || typeof obj[key] !== "object") ? 
-                                    obj[key] : cloneObject(obj[key]);
-                            }
-                        }
-                        return clone;
-                    }
-                    
-                    // Update status
-                    let updateCount = 0;
-                    for (const key in db.object.children) {
-                        if (Object.prototype.hasOwnProperty.call(db.object.children, key)) {
-                            const child = db.object.children[key];
-                            if (child.attrs && (child.attrs.status === "blocked" || child.attrs.status === "available")) {
-                                const clonedAttrs = cloneObject(child.attrs);
-                                clonedAttrs.status = "available";
-                                clonedAttrs.hasStarted = true;
-                                clonedAttrs.inScope = true;
-                                db.object.children[key].attrs = clonedAttrs;
-                                updateCount++;
-                            }
+            
+            // Update status
+            let updateCount = 0;
+            let attemptCount = 0;
+            
+            try {
+                for (const key in db.object.children) {
+                    attemptCount++;
+                    if (Object.prototype.hasOwnProperty.call(db.object.children, key)) {
+                        const child = db.object.children[key];
+                        if (child.attrs && (child.attrs.status === "blocked" || child.attrs.status === "available")) {
+                            const clonedAttrs = cloneObject(child.attrs);
+                            clonedAttrs.status = "available";
+                            clonedAttrs.hasStarted = true;
+                            clonedAttrs.inScope = true;
+                            db.object.children[key].attrs = clonedAttrs;
+                            updateCount++;
                         }
                     }
-                    
-                    // Update start attribute
-                    if (db.object.attrs) {
-                        db.object.attrs.start = 0;
-                    }
-                    
-                    // Report success
-                    dispatchEvent(new CustomEvent('${updateCallbackName}', { 
-                        detail: { success: true, count: updateCount }
-                    }));
-                } catch (error) {
-                    // Report error
-                    dispatchEvent(new CustomEvent('${updateCallbackName}', { 
-                        detail: { success: false, error: error.toString() }
-                    }));
                 }
-            })();
-        `);
+            } catch (innerError) {
+                // Handle iteration errors gracefully
+                console.warn("OpenAllObjects: Issue during object iteration:", innerError.message);
+            }
+            
+            // Update start attribute
+            if (db.object.attrs) {
+                try {
+                    db.object.attrs.start = 0;
+                } catch (attrError) {
+                    console.warn("OpenAllObjects: Could not update start attribute:", attrError.message);
+                }
+            }
+            
+            // Report success even with partial updates
+            console.log(`OpenAllObjects: Processed ${attemptCount} objects, updated ${updateCount}`);
+            
+            if (updateCount > 0) {
+                showPageNotification(`Unlocked ${updateCount} objects successfully! Refresh may be needed.`, "success", 4000);
+            } else {
+                // No errors but also no updates
+                showPageNotification(`No locked objects found to update.`, "info", 3000);
+            }
+            
+        } catch (error) {
+            // Downgrade to warning - function may still work partially
+            console.warn("OpenAllObjects: Issue during update:", error.message);
+            
+            // Show more user-friendly message
+            showPageNotification("Some objects may have been unlocked. Try refreshing the page.", "info");
+        }
     }
 
     // Feature definition

@@ -4,9 +4,11 @@
   "version": "2.0.0",
   "browser_specific_settings": {
     "gecko": {
-      "id": "{288070da-360d-41fd-a26e-ea8a8b540e73}"
+      "id": "{288070da-360d-41fd-a26e-ea8a8b540e73}",
+      "strict_min_version": "128.0"
     }
   },
+  "minimum_chrome_version": "111",
   "description": "A collection of tools to enhance the Reboot01 Learn platform experience.",
   "icons": {
     "48": "icons/enhancer-48.png",
@@ -24,25 +26,20 @@
     "default_title": "Reboot01 Enhancer",
     "default_popup": "popup/popup.html"
   },
-  "background": {
-    "scripts": ["background.js"]
-  },
   "content_scripts": [
     {
       "matches": [
       "https://learn.reboot01.com/*"
       ],
       "js": ["features/acceptAll.js"],
-      "run_at": "document_idle",
-      "all_frames": true
+      "run_at": "document_idle"
     },
     {
       "matches": [
         "https://learn.reboot01.com/*"
       ],
       "js": ["features/imageFixer.js"], 
-      "run_at": "document_idle",
-      "all_frames": true
+      "run_at": "document_idle"
     },
     {
       "matches": [
@@ -50,7 +47,7 @@
       ],
       "js": ["features/openAllObjects.js"],
       "run_at": "document_idle",
-      "all_frames": true
+      "world": "MAIN"
     },
     {
       "matches": [
@@ -58,7 +55,6 @@
       ],
       "js": ["features/auditLinkFixer.js"],
       "run_at": "document_start",
-      "all_frames": false,
       "world": "MAIN"
     },
     {
@@ -66,17 +62,12 @@
         "https://learn.reboot01.com/*"
       ],
       "js": ["features/auditPageOpener.js"],
-      "run_at": "document_idle",
-      "all_frames": true
+      "run_at": "document_idle"
     }
   ],
   "web_accessible_resources": [
     {
       "resources": ["icons/*.png"],
-      "matches": ["https://learn.reboot01.com/*"]
-    },
-    {
-      "resources": ["features/*.js"],
       "matches": ["https://learn.reboot01.com/*"]
     }
   ]

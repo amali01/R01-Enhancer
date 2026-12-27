@@ -48,19 +48,12 @@ function createFeatureElement(id, feature) {
   return div;
 }
 
-document.addEventListener('DOMContentLoaded', async () => {
+document.addEventListener('DOMContentLoaded', () => {
   const featureList = document.querySelector('.feature-list');
-  
-  // Get extension info
-  browserAPI.runtime.sendMessage({ type: 'getInfo' }, (info) => {
-    // Update version
-    const credits = document.querySelector('.credits');
-    credits.innerHTML = credits.innerHTML.replace('v1.0.0', `v${info.version}`);
-    
-    // Populate features
-    Object.entries(features).forEach(([id, feature]) => {
-      const featureEl = createFeatureElement(id, feature);
-      featureList.appendChild(featureEl);
-    });
+
+  document.querySelector('.version').textContent = `v${browserAPI.runtime.getManifest().version}`;
+
+  Object.entries(features).forEach(([id, feature]) => {
+    featureList.appendChild(createFeatureElement(id, feature));
   });
 });
