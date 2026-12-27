@@ -30,7 +30,6 @@ jobs:
           mkdir -p dist/icons
           cp -r manifest.json features popup dist/
           cp icons/enhancer-*.png dist/icons/
-          rm -f dist/popup/*.bak
           (cd dist && zip -qr ../R01E_chrome.zip .)
 
       - name: "Lint"
