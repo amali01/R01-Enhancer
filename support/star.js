@@ -5,14 +5,18 @@
   if (document.querySelector('a[data-testid="star-button"]')) return; // signed out: still counts if they sign in and come back
   await chrome.storage.local.remove('starClickedAt');
 
-  // The label starts with "Star " only while there is no star, so this can never remove one.
+  // The label is "Star ..." without a star and "Unstar ..." with one, so this can never remove a star.
   // GitHub's button ignores clicks until its page has finished loading, hence the repeats.
-  let clicked = false;
+  let seenStarred = 0;
   for (let i = 0; i < 20; i++) {
-    const button = document.querySelector('button[data-testid="star-button"][aria-label^="Star "]');
-    if (button) button.click();
-    else if (clicked) return;
-    clicked ||= !!button;
+    const button = document.querySelector('button[data-testid="star-button"]');
+    if (button?.ariaLabel.startsWith('Star ')) {
+      if (seenStarred) return; // GitHub could not save it, or the person took it back
+      button.click();
+    } else if (button?.ariaLabel.startsWith('Unstar ') && ++seenStarred === 3) {
+      await chrome.storage.local.set({ starred: true }); // click.js then stops the asking
+      return;
+    }
     await new Promise(resolve => setTimeout(resolve, 500));
   }
 })();

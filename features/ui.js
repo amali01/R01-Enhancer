@@ -33,12 +33,13 @@ var r01e = { // var: Firefox re-runs this file in open tabs after an update, whe
     return toast;
   },
 
-  // Message for a job done. The 1st, 11th, 21st... time for each feature, it also asks for a star (see support/).
+  // Message for a job done. The 1st, 11th, 21st... time for each feature, it also asks for a star,
+  // until there is one (see support/).
   success(feature, message) {
     const key = `r01e-${feature}-count`;
     const count = (Number(localStorage[key]) || 0) + 1;
     localStorage[key] = count;
-    const ask = count % 10 === 1;
+    const ask = count % 10 === 1 && !document.documentElement.dataset.r01eStarred;
     const toast = r01e.toast(message, '#2ecc71', ask ? 15000 : undefined);
     if (!ask) return;
 
