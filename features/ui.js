@@ -18,7 +18,6 @@ var r01e = { // var: Firefox re-runs this file in open tabs after an update, whe
     button.style.bottom = bottom;
     button.style.background = color;
     button.addEventListener('click', onClick);
-    button.addEventListener('click', () => { localStorage.r01eUses = (Number(localStorage.r01eUses) || 0) + 1; });
     document.body.appendChild(button);
     return button;
   },
@@ -34,12 +33,14 @@ var r01e = { // var: Firefox re-runs this file in open tabs after an update, whe
     return toast;
   },
 
-  // Message for a job done. One time only, after 10 button clicks, it also asks for a star (see support/).
-  success(message) {
-    const ask = !localStorage.r01eAsked && localStorage.r01eUses >= 10;
+  // Message for a job done. The 1st, 11th, 21st... time for each feature, it also asks for a star (see support/).
+  success(feature, message) {
+    const key = `r01e-${feature}-count`;
+    const count = (Number(localStorage[key]) || 0) + 1;
+    localStorage[key] = count;
+    const ask = count % 10 === 1;
     const toast = r01e.toast(message, '#2ecc71', ask ? 15000 : undefined);
     if (!ask) return;
-    localStorage.r01eAsked = 'yes';
 
     const link = document.createElement('a');
     link.className = 'r01e-star';

@@ -18,6 +18,6 @@ r01e.addButton({
       return;
     }
     setTimeout(() => submit.click(), 100); // let the site register the answers first
-    r01e.success(`Clicked ${radios.length} YES buttons and submitted!`);
+    r01e.success('accept-all', `Clicked ${radios.length} YES buttons and submitted!`);
   },
 });
