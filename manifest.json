@@ -7,7 +7,9 @@
       "id": "{288070da-360d-41fd-a26e-ea8a8b540e73}",
       "strict_min_version": "128.0",
       "data_collection_permissions": {
-        "required": ["none"]
+        "required": [
+          "none"
+        ]
       }
     }
   },
@@ -17,10 +19,6 @@
     "48": "icons/enhancer-48.png",
     "96": "icons/enhancer-96.png"
   },
-  "permissions": [
-    "storage",
-    "activeTab"
-  ],
   "host_permissions": [
     "https://learn.reboot01.com/*"
   ],
@@ -32,31 +30,39 @@
   "content_scripts": [
     {
       "matches": [
-      "https://learn.reboot01.com/*"
+        "https://learn.reboot01.com/*"
       ],
-      "js": ["features/acceptAll.js"],
+      "js": [
+        "features/acceptAll.js"
+      ],
       "run_at": "document_idle"
     },
     {
       "matches": [
         "https://learn.reboot01.com/*"
       ],
-      "js": ["features/imageFixer.js"], 
+      "js": [
+        "features/imageFixer.js"
+      ],
       "run_at": "document_idle"
     },
     {
       "matches": [
         "https://learn.reboot01.com/*"
       ],
-      "js": ["features/openAllObjects.js"],
+      "js": [
+        "features/openAllObjects.js"
+      ],
       "run_at": "document_idle",
       "world": "MAIN"
     },
     {
       "matches": [
-      "https://learn.reboot01.com/*"
+        "https://learn.reboot01.com/*"
       ],
-      "js": ["features/auditLinkFixer.js"],
+      "js": [
+        "features/auditLinkFixer.js"
+      ],
       "run_at": "document_start",
       "world": "MAIN"
     },
@@ -64,14 +70,10 @@
       "matches": [
         "https://learn.reboot01.com/*"
       ],
-      "js": ["features/auditPageOpener.js"],
+      "js": [
+        "features/auditPageOpener.js"
+      ],
       "run_at": "document_idle"
-    }
-  ],
-  "web_accessible_resources": [
-    {
-      "resources": ["icons/*.png"],
-      "matches": ["https://learn.reboot01.com/*"]
     }
   ]
 }
