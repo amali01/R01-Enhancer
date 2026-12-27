@@ -41,7 +41,7 @@ A browser extension for `learn.reboot01.com`. It brings back the missing "Accept
 
 ## Support
 
-If the extension saves you time, you can show your support with a ⭐ on this repository.
+If the extension saves you time, you can show your support with a ⭐ on this repository. The "Support us with a star" link in the extension adds it for you: it opens this page and presses GitHub's Star button from your own account. It only does so when you click that link, and that is the only thing the extension does on GitHub.
 
 ## Author
 

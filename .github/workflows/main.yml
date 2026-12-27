@@ -28,7 +28,7 @@ jobs:
       - name: "Package"
         run: |
           mkdir -p dist/icons
-          cp -r manifest.json features popup dist/
+          cp -r manifest.json features popup support dist/
           cp icons/enhancer-*.png dist/icons/
           (cd dist && zip -qr ../R01E_chrome.zip .)
 

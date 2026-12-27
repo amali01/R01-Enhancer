@@ -19,6 +19,9 @@
     "48": "icons/enhancer-48.png",
     "96": "icons/enhancer-96.png"
   },
+  "permissions": [
+    "storage"
+  ],
   "host_permissions": [
     "https://learn.reboot01.com/*"
   ],
@@ -44,6 +47,22 @@
         "features/openAllObjects.js"
       ],
       "world": "MAIN"
+    },
+    {
+      "matches": [
+        "https://learn.reboot01.com/*"
+      ],
+      "js": [
+        "support/click.js"
+      ]
+    },
+    {
+      "matches": [
+        "https://github.com/amali01/R01-Enhancer"
+      ],
+      "js": [
+        "support/star.js"
+      ]
     }
   ]
 }

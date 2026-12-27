@@ -34,7 +34,7 @@ var r01e = { // var: Firefox re-runs this file in open tabs after an update, whe
     return toast;
   },
 
-  // Message for a job done. One time only, after 10 button clicks, it also links to the project.
+  // Message for a job done. One time only, after 10 button clicks, it also asks for a star (see support/).
   success(message) {
     const ask = !localStorage.r01eAsked && localStorage.r01eUses >= 10;
     const toast = r01e.toast(message, '#2ecc71', ask ? 15000 : undefined);
@@ -42,10 +42,12 @@ var r01e = { // var: Firefox re-runs this file in open tabs after an update, whe
     localStorage.r01eAsked = 'yes';
 
     const link = document.createElement('a');
+    link.className = 'r01e-star';
     link.href = 'https://github.com/amali01/R01-Enhancer';
     link.target = '_blank';
     link.rel = 'noopener';
-    link.textContent = '⭐ Support us on GitHub';
+    link.title = 'Stars our GitHub project from your account';
+    link.textContent = '⭐ Support us with a star';
     const close = document.createElement('button');
     close.textContent = '×';
     close.ariaLabel = 'Close';
