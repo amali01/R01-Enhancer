@@ -52,15 +52,32 @@
     return null;
   }
 
+  const lookups = new Map();
+
+  // Shares one lookup per project between hover and click; a failed one is forgotten so the next click retries
+  function findAuditPage(projectName) {
+    if (!lookups.has(projectName)) {
+      lookups.set(projectName, tryAuditPaths(projectName).then(url => {
+        if (!url) lookups.delete(projectName);
+        return url;
+      }));
+    }
+    return lookups.get(projectName);
+  }
+
+  function getProjectName() {
+    return window.location.pathname.split('/').filter(Boolean).pop();
+  }
+
   async function openAuditPage() {
-    const projectName = window.location.pathname.split('/').filter(Boolean).pop();
+    const projectName = getProjectName();
 
     if (!projectName) {
       showError('Could not determine the project name from the URL.');
       return;
     }
 
-    const workingUrl = await tryAuditPaths(projectName);
+    const workingUrl = await findAuditPage(projectName);
     if (workingUrl) {
       window.open(workingUrl, '_blank');
     } else {
@@ -91,6 +108,11 @@
     button.style.fontSize = "20px";
     button.style.padding = "0";
 
+    // Start looking while the pointer is on its way to the click
+    button.addEventListener("mouseenter", () => {
+      const projectName = getProjectName();
+      if (projectName) findAuditPage(projectName);
+    });
     button.addEventListener("click", openAuditPage);
     document.body.appendChild(button);
   }

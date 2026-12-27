@@ -288,7 +288,11 @@
       justifyContent: 'center',
       transition: 'background-color 0.3s ease, opacity 0.3s ease' // Smooth transition
     });
-    btn.addEventListener('mouseenter', () => {btn.style.opacity = '0.9';});
+    btn.addEventListener('mouseenter', () => {
+      btn.style.opacity = '0.9';
+      const project = getProjectName();
+      if (project) categoriesOf(project); // start looking while the pointer is on its way to the click
+    });
     btn.addEventListener('mouseleave', () => {btn.style.opacity = '1';});
     btn.addEventListener('click', () => toggleActive(btn));
     document.body.appendChild(btn);
