@@ -15,10 +15,11 @@
     }
   },
   "minimum_chrome_version": "111",
-  "description": "A collection of tools to enhance the Reboot01 Learn platform experience.",
+  "description": "Unofficial helper buttons for learn.reboot01.com: accept audits, open audit pages, show all projects, fix broken images and links.",
   "icons": {
     "48": "icons/enhancer-48.png",
-    "96": "icons/enhancer-96.png"
+    "96": "icons/enhancer-96.png",
+    "128": "icons/enhancer-128.png"
   },
   "permissions": [
     "storage"
