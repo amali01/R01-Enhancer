@@ -1,5 +1,5 @@
 // Runs on Reboot01. A round star button for new users. It goes away for good once they click it or the star is there;
-// only removing and reinstalling the extension brings it back. click.js and star.js do the actual starring.
+// only removing and reinstalling the extension brings it back.
 (async () => {
   const { starred, starButtonClicked } = await chrome.storage.local.get(['starred', 'starButtonClicked']);
   document.getElementById('r01e-star-btn')?.remove(); // left over in an open tab after an update
