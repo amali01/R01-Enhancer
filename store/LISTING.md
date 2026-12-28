@@ -17,7 +17,7 @@ After you install it, five round buttons appear on the left of the site:
 🖼️ Image Fixer: finds the working address of broken images.
 🚪 Open All Projects: shows locked projects as available on your screen until you refresh. It does not change anything in your account.
 
-Nothing happens until you press a button. The extension only runs on learn.reboot01.com and collects no data.
+Nothing on the page changes until you press a button. The extension only runs on learn.reboot01.com and collects no data.
 
 A star button and an occasional link let you support the project on GitHub. They disappear once you use them.
 
