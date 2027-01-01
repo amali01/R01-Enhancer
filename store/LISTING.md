@@ -1,5 +1,7 @@
 # Chrome Web Store listing
 
+https://chromewebstore.google.com/detail/kbdeeenjhifbekjndmdldgilnbjombmk
+
 Copy each text into the field of the same name in the developer dashboard. `store/build.sh` makes the package to upload.
 
 ## Store listing

@@ -31,21 +31,20 @@ A browser extension for `learn.reboot01.com`. It brings back the missing "Accept
 4. Click "Install Now" in the software installation dialog
 
 ### Chrome Users
-1. Download `R01E_chrome.zip` from the [Latest Release](https://github.com/amali01/R01-Enhancer/releases/latest)
-2. Extract (uncompress) the downloaded zip file
-3. Open Chrome and navigate to `chrome://extensions/`
-4. Enable "Developer mode" using the toggle in the top-right
-5. Click "Load unpacked" and select the extracted folder
+1. Open [Reboot01 Enhancer in the Chrome Web Store](https://chromewebstore.google.com/detail/kbdeeenjhifbekjndmdldgilnbjombmk)
+2. Click "Add to Chrome"
+
+If you installed an older version from a zip file, remove it in `chrome://extensions/` afterwards.
 
 *Note: After installation, you'll see the extension buttons appear on any learn.reboot01.com page.*
 
 ### Updating
 * **Firefox:** from version 2.1.0 on, updates install by themselves
-* **Chrome:** when there is a new version, a ⬆️ button appears next to the others. Press it and follow the steps: download the new zip, extract it over the old folder, then press "Finish update" in the extension's popup
+* **Chrome:** the Chrome Web Store version updates by itself. A copy installed from a zip file does not, and shows a ⬆️ button that helps you switch
 
 ## Support
 
-If the extension saves you time, you can show your support with a ⭐ on this repository. The "Support us with a star" link in the extension adds it for you: it opens this page and presses GitHub's Star button from your own account. It only does so when you click that link. The only other thing the extension uses GitHub for is looking up its latest version.
+If the extension saves you time, you can show your support with a ⭐ on this repository. The "Support us with a star" link in the extension adds it for you: it opens this page and presses GitHub's Star button from your own account. It only does so when you click that link.
 
 ## Author
 
