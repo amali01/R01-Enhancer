@@ -55,3 +55,36 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh release create "$GITHUB_REF_NAME" R01E_chrome.zip R01E_firefox.xpi updates.json --verify-tag --generate-notes
+
+  # Skipped until the repository variables CHROME_STORE_PROVIDER, CHROME_STORE_ACCOUNT and CHROME_STORE_PUBLISHER are set.
+  # Google trusts this repository's own GitHub identity (Workload Identity Federation), so there is no key to store.
+  chrome-store:
+    name: "Chrome Web Store"
+    needs: release
+    if: vars.CHROME_STORE_PROVIDER != ''
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: "Checkout"
+        uses: actions/checkout@v7
+
+      - name: "Package"
+        run: store/build.sh
+
+      - name: "Sign in to Google"
+        id: google
+        uses: google-github-actions/auth@v3
+        with:
+          workload_identity_provider: ${{ vars.CHROME_STORE_PROVIDER }}
+          service_account: ${{ vars.CHROME_STORE_ACCOUNT }}
+          token_format: access_token
+          access_token_scopes: https://www.googleapis.com/auth/chromewebstore
+          create_credentials_file: false
+
+      - name: "Send for review"
+        env:
+          STORE_ITEM: publishers/${{ vars.CHROME_STORE_PUBLISHER }}/items/kbdeeenjhifbekjndmdldgilnbjombmk
+          STORE_TOKEN: ${{ steps.google.outputs.access_token }}
+        run: store/publish.sh
